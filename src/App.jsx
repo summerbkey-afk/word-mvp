@@ -47,20 +47,29 @@ function App() {
   useEffect(() => {
     // 自动识别 /public/data/ 下所有 csv 文件
     const files = ["words.csv", "Think1.csv"];
+    const base = import.meta.env.BASE_URL || '/';
     Promise.all(files.map(file =>
-      fetch(`/data/${file}`)
+      fetch(`${base}data/${file}`)
         .then(res => res.ok ? res.text() : null)
         .then(text => {
           if (!text) return [];
           const rows = parseCSV(text);
-          // 自动识别教材名
+          console.log('CSV rows:', rows, file, text.slice(0, 200));
+          if (!rows.length) return [];
+          // 字段名全部小写+trim，兼容不同教材表头
+          const normalizeKey = k => (k || '').toLowerCase().replace(/\s+/g, ' ').trim();
           const bookName = file.toLowerCase().includes("think1") ? "THINK 1" : "THINK STARTER";
           return rows.map(row => {
-            const term = row["english word"] || row["term"] || row["word"] || row["headword"] || row["english"] || row["en"] || "";
-            const meaning_zh = row["chinese meaning"] || row["meaning_zh"] || row["meaning"] || row["translation"] || row["zh"] || row["cn"] || "";
-            const sentence_en = row["example sentence"] || row["sentence_en"] || row["example_en"] || "";
-            const unit = row["unit"] || row["Unit"] || "";
-            const book = row["book"] || row["教材"] || row["Book"] || row["教材名"] || bookName;
+            // 构造一个小写key的row
+            const normRow = {};
+            Object.keys(row).forEach(k => {
+              normRow[normalizeKey(k)] = row[k];
+            });
+            const term = normRow["english word"] || normRow["term"] || normRow["word"] || normRow["headword"] || normRow["english"] || normRow["en"] || "";
+            const meaning_zh = normRow["chinese meaning"] || normRow["meaning_zh"] || normRow["meaning"] || normRow["translation"] || normRow["zh"] || normRow["cn"] || "";
+            const sentence_en = normRow["example sentence"] || normRow["sentence_en"] || normRow["example_en"] || "";
+            const unit = normRow["unit"] || "";
+            const book = normRow["book"] || normRow["教材"] || normRow["book"] || normRow["教材名"] || bookName;
             return { term, meaning_zh, sentence_en, unit, book };
           }).filter(row => row.term);
         })

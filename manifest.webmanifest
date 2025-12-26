@@ -1,0 +1,26 @@
+{
+  "name": "四季书屋背单词",
+  "short_name": "背单词",
+  "start_url": "/word-mvp/",
+  "scope": "/word-mvp/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1976d2",
+  "icons": [
+    {
+      "src": "/word-mvp/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/word-mvp/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/word-mvp/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
